@@ -1,0 +1,34 @@
+<div id="<%= dom_id llama %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">User:</strong>
+    <%= llama.user_id %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Name:</strong>
+    <%= llama.name %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Hunger:</strong>
+    <%= llama.hunger %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Happiness:</strong>
+    <%= llama.happiness %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Energy:</strong>
+    <%= llama.energy %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Cleanliness:</strong>
+    <%= llama.cleanliness %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Is alive:</strong>
+    <%= llama.is_alive? ? "Yes" : "No" %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Last action at:</strong>
+    <%= llama.last_action_at %>
+  </div>
+</div>

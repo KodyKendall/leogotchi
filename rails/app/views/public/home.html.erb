@@ -1,1 +1,195 @@
-home
+<div class="min-h-screen bg-gradient-to-b from-purple-100 to-pink-100 flex flex-col items-center justify-center p-4">
+  <div class="text-center mb-8">
+    <h1 class="text-4xl font-bold text-purple-800 mb-2">🦙 Llama Companion</h1>
+    <p class="text-lg text-purple-600">Your friendly tamagotchi llama</p>
+    <% if user_signed_in? %>
+      <p class="text-sm text-purple-500 mt-2">Redirecting to your llama...</p>
+      <script>
+        window.location.href = '<%= llamas_path %>';
+      </script>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+    <!-- Llama Display -->
+    <div class="bg-gradient-to-b from-purple-50 to-pink-50 rounded-xl p-8 mb-6 text-center">
+      <div id="llama-display" class="text-8xl mb-4">🦙</div>
+      <div class="text-2xl font-bold text-purple-800 mb-4" id="llama-name">Lucky</div>
+      
+      <!-- Status Bars -->
+      <div class="space-y-3 mb-6">
+        <div>
+          <div class="flex justify-between text-sm font-semibold text-purple-700 mb-1">
+            <span>Hunger</span>
+            <span id="hunger-value">100</span>
+          </div>
+          <progress id="hunger-bar" class="progress progress-error w-full" value="100" max="100"></progress>
+        </div>
+        
+        <div>
+          <div class="flex justify-between text-sm font-semibold text-purple-700 mb-1">
+            <span>Happiness</span>
+            <span id="happiness-value">100</span>
+          </div>
+          <progress id="happiness-bar" class="progress progress-success w-full" value="100" max="100"></progress>
+        </div>
+        
+        <div>
+          <div class="flex justify-between text-sm font-semibold text-purple-700 mb-1">
+            <span>Energy</span>
+            <span id="energy-value">100</span>
+          </div>
+          <progress id="energy-bar" class="progress progress-info w-full" value="100" max="100"></progress>
+        </div>
+      </div>
+
+      <!-- Mood Message -->
+      <div class="text-lg font-semibold text-pink-600 mb-4" id="mood-message">Your llama is happy! 😊</div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="grid grid-cols-3 gap-3">
+      <button id="feed-btn" class="btn btn-sm btn-outline btn-primary">
+        <i class="fas fa-leaf"></i> Feed
+      </button>
+      <button id="play-btn" class="btn btn-sm btn-outline btn-success">
+        <i class="fas fa-gamepad"></i> Play
+      </button>
+      <button id="sleep-btn" class="btn btn-sm btn-outline btn-info">
+        <i class="fas fa-moon"></i> Sleep
+      </button>
+    </div>
+
+    <!-- Info -->
+    <div class="mt-6 text-center text-sm text-gray-600">
+      <p>Your llama has been with you for <span id="days-count">0</span> days</p>
+    </div>
+
+    <!-- Sign In / Join CTA -->
+    <% unless user_signed_in? %>
+      <div class="mt-8 pt-6 border-t border-gray-200">
+        <div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
+          <p class="font-semibold text-yellow-900 mb-2">⚠️ Llama Adoption Notice</p>
+          <p class="text-yellow-800 leading-relaxed">
+            Bringing a llama into existence is an <strong>ethical and lifelong commitment</strong>. Your llama will depend on you for daily care, attention, and affection. Please ensure you have the dedication to provide regular feeding, playtime, and rest. Llamas form emotional bonds—treat yours with the respect it deserves.
+          </p>
+        </div>
+        
+        <div class="text-center space-y-3">
+          <p class="text-gray-700 font-medium">Ready for this responsibility?</p>
+          <div class="flex gap-3 justify-center flex-col sm:flex-row">
+            <%= link_to "Sign In to See Your Llama", new_user_session_path, class: "btn btn-primary" %>
+            <%= link_to "Create a New Llama", new_user_registration_path, class: "btn btn-outline btn-primary" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  // Llama state
+  let llama = {
+    name: 'Lucky',
+    hunger: 100,
+    happiness: 100,
+    energy: 100,
+    daysAlive: 0,
+    lastFed: Date.now(),
+    createdAt: localStorage.getItem('llamaCreatedAt') || Date.now().toString()
+  };
+
+  // Load from localStorage
+  const savedLlama = localStorage.getItem('llamaState');
+  if (savedLlama) {
+    llama = { ...llama, ...JSON.parse(savedLlama) };
+  }
+
+  function saveLlama() {
+    localStorage.setItem('llamaState', JSON.stringify(llama));
+    localStorage.setItem('llamaCreatedAt', llama.createdAt);
+  }
+
+  function updateDisplay() {
+    document.getElementById('hunger-bar').value = Math.max(0, llama.hunger);
+    document.getElementById('happiness-bar').value = Math.max(0, llama.happiness);
+    document.getElementById('energy-bar').value = Math.max(0, llama.energy);
+    
+    document.getElementById('hunger-value').textContent = Math.max(0, Math.floor(llama.hunger));
+    document.getElementById('happiness-value').textContent = Math.max(0, Math.floor(llama.happiness));
+    document.getElementById('energy-value').textContent = Math.max(0, Math.floor(llama.energy));
+
+    const daysAlive = Math.floor((Date.now() - parseInt(llama.createdAt)) / (1000 * 60 * 60 * 24));
+    document.getElementById('days-count').textContent = daysAlive;
+
+    // Update mood
+    const totalHealth = llama.hunger + llama.happiness + llama.energy;
+    let emoji = '😊';
+    let message = 'Your llama is happy!';
+
+    if (totalHealth < 100) {
+      emoji = '😢';
+      message = 'Your llama is sad...';
+    } else if (totalHealth < 200) {
+      emoji = '😐';
+      message = 'Your llama is okay.';
+    } else if (totalHealth > 250) {
+      emoji = '🤩';
+      message = 'Your llama is thriving!';
+    }
+
+    if (llama.energy < 20) {
+      emoji = '😴';
+      message = 'Your llama is tired!';
+    }
+
+    document.getElementById('mood-message').textContent = emoji + ' ' + message;
+
+    // Update llama display
+    if (llama.hunger < 30 && totalHealth < 100) {
+      document.getElementById('llama-display').textContent = '🦙😫';
+    } else if (llama.energy < 20) {
+      document.getElementById('llama-display').textContent = '🦙😴';
+    } else if (llama.happiness > 200) {
+      document.getElementById('llama-display').textContent = '🦙✨';
+    } else {
+      document.getElementById('llama-display').textContent = '🦙';
+    }
+
+    saveLlama();
+  }
+
+  // Decay stats over time
+  function decayStats() {
+    llama.hunger = Math.max(0, llama.hunger - 0.5);
+    llama.happiness = Math.max(0, llama.happiness - 0.3);
+    llama.energy = Math.max(0, llama.energy - 0.2);
+    updateDisplay();
+  }
+
+  // Button events
+  document.getElementById('feed-btn').addEventListener('click', () => {
+    llama.hunger = Math.min(100, llama.hunger + 30);
+    llama.energy = Math.max(0, llama.energy - 5);
+    updateDisplay();
+  });
+
+  document.getElementById('play-btn').addEventListener('click', () => {
+    llama.happiness = Math.min(100, llama.happiness + 40);
+    llama.energy = Math.max(0, llama.energy - 20);
+    llama.hunger = Math.max(0, llama.hunger - 15);
+    updateDisplay();
+  });
+
+  document.getElementById('sleep-btn').addEventListener('click', () => {
+    llama.energy = Math.min(100, llama.energy + 50);
+    llama.hunger = Math.max(0, llama.hunger - 10);
+    updateDisplay();
+  });
+
+  // Initialize
+  updateDisplay();
+
+  // Decay every 3 seconds
+  setInterval(decayStats, 3000);
+</script>
